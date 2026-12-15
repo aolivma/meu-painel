@@ -9,11 +9,17 @@ já está em texto simples.
 Meu Painel
 ```
 
-## Descrição curta (máx. 132 caracteres)
+## Descrição curta (campo `description` do manifest — máx. 132 caracteres)
+
+A Chrome Web Store **não tem um campo separado de descrição curta** no dashboard: o texto exibido
+sob o nome do item vem do `description` do `manifest.json`. O valor atual do pacote (106 caracteres) é:
 
 ```text
 Transforme a nova aba do Chrome em um painel de links favoritos em cards, com categorias e personalização.
 ```
+
+Qualquer mudança nesse texto precisa entrar no `manifest.json` e o pacote precisa ser reenviado com uma
+**versão maior**.
 
 ## Categoria e idioma
 
@@ -38,6 +44,7 @@ PRINCIPAIS RECURSOS
 • Arraste e solte: reordene os cards na ordem que fizer sentido para você.
 • Backup em JSON: exporte e importe seus links e configurações quando quiser.
 • Sincronização do Chrome: com a sincronização ativa, seus links acompanham sua conta do Google.
+• Arquivos locais: salve links para arquivos HTML do seu computador (file://) e abra-os em uma nova aba (requer ativar "Permitir acesso a URLs de arquivo" nas configurações da extensão).
 
 COMO USAR
 
