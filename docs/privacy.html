@@ -81,7 +81,7 @@
 
   <header>
     <h1>Política de Privacidade — Meu Painel</h1>
-    <p class="meta">Extensão para Google Chrome · Versão 1.7.1 · Última atualização: 24 de novembro de 2026</p>
+    <p class="meta">Extensão para Google Chrome · Versão 1.8.0 · Última atualização: 15 de dezembro de 2026</p>
   </header>
 
   <p class="lead">
@@ -132,6 +132,13 @@
           <td><strong>Endereço (URL) e título da aba ativa</strong></td>
           <td>Somente quando você abre o popup da extensão ou usa o item “Adicionar a meus links” no menu
             de contexto. É a aba em que você clicou — nunca as outras abas, nunca o histórico completo.</td>
+          <td>Junto do link salvo, em <code>chrome.storage.sync</code></td>
+        </tr>
+        <tr>
+          <td><strong>Caminho de arquivos locais</strong> (endereços <code>file://</code> que você salva)</td>
+          <td>Somente quando você digita ou cola o caminho no diálogo do link. A extensão não lê nem
+            envia o conteúdo do arquivo: guarda apenas o caminho e, se você autorizar o acesso a URLs de
+            arquivo no Chrome, abre o arquivo em uma nova aba.</td>
           <td>Junto do link salvo, em <code>chrome.storage.sync</code></td>
         </tr>
         <tr>
@@ -332,7 +339,7 @@
 
   <section class="en" lang="en">
     <h1>Privacy Policy — Meu Painel (English)</h1>
-    <p class="meta">Chrome extension · Version 1.7.1 · Last updated: November 24, 2026</p>
+    <p class="meta">Chrome extension · Version 1.8.0 · Last updated: December 15, 2026</p>
 
     <p class="lead">
       <strong>Meu Painel</strong> replaces Chrome's New Tab page with a personal dashboard of saved
@@ -364,6 +371,9 @@
       <li><strong>URL and title of the active tab</strong> — read only when you open the extension popup
         or use the “Adicionar a meus links” context-menu item, for the tab you acted on. Never other
         tabs, never your full history. Stored with the saved link in <code>chrome.storage.sync</code>.</li>
+      <li><strong>Local file paths</strong> — <code>file://</code> addresses you type or paste into the link
+        dialog. The extension never reads or uploads the file contents; it only stores the path and, when
+        you allow file URL access in Chrome, opens the file in a new tab.</li>
       <li><strong>Title, URL, category, and card color</strong> you enter or edit — stored in
         <code>chrome.storage.sync</code>.</li>
       <li><strong>HTML of the saved page</strong> and, if present, the site's web app manifest —

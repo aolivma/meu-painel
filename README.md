@@ -6,6 +6,7 @@ Extensão para Google Chrome (Manifest V3) que substitui a página de nova aba p
 
 - Página de nova aba personalizada com seus links em cards
 - Adição rápida do site atual pelo popup da extensão ou pelo menu de contexto
+- Links para arquivos do computador (`file://`), abertos em uma nova aba
 - Categorias com filtros rápidos
 - Ícones automáticos (favicon) ou personalizados por URL/arquivo
 - Cores de fundo e dos cards configuráveis, com tamanho dos cards ajustável
@@ -23,6 +24,22 @@ Extensão para Google Chrome (Manifest V3) que substitui a página de nova aba p
 3. Ative o **Modo do desenvolvedor** (canto superior direito).
 4. Clique em **Carregar sem compactação** e selecione a pasta do projeto.
 5. Abra uma nova aba.
+
+## Links de arquivos locais
+
+O painel também aceita arquivos do seu computador, como um relatório `.html` salvo na pasta Downloads.
+
+1. Abra `chrome://extensions`, clique em **Detalhes** na extensão **Meu Painel** e ative
+   **Permitir acesso a URLs de arquivo**. O Chrome só permite que extensões abram arquivos locais com
+   essa opção ligada.
+2. No painel, clique no card **Adicionar link** e cole o endereço do arquivo
+   (`file:///Users/voce/arquivo.html`) ou apenas o caminho (`/Users/voce/arquivo.html`). No Finder,
+   segure **Option** e escolha **Copiar como nome do caminho** para obter o caminho completo.
+3. O título do card é preenchido com o nome do arquivo; ajuste se quiser.
+
+Esses links são salvos como qualquer outro e entram no backup em JSON. Como o caminho é específico da
+sua máquina, o card pode não funcionar em outro computador que receba a sincronização — e, se o arquivo
+for movido ou renomeado, basta editar o link com o novo caminho.
 
 ## Estrutura
 

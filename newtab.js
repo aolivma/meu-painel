@@ -36,6 +36,11 @@ const toggleIconBtn = document.getElementById("toggle-icon");
 const toggleTitleBtn = document.getElementById("toggle-title");
 const toggleHostBtn = document.getElementById("toggle-host");
 const privacyLink = document.getElementById("privacy-link");
+const noticeEl = document.getElementById("notice");
+const noticeText = document.getElementById("notice-text");
+const noticeActionBtn = document.getElementById("notice-action");
+const noticeCloseBtn = document.getElementById("notice-close");
+const urlHint = document.getElementById("url-hint");
 
 // URL pública da política, a mesma informada no Chrome Web Store.
 // Se ficar vazia, a cópia incluída na extensão (docs/privacy.html) é aberta.
@@ -66,6 +71,59 @@ let draggingEl = null;
 let contextLinkId = null;
 let confirmingDelete = false;
 let settings = { ...DEFAULT_SETTINGS };
+let prefilledTitle = false;
+let fileSchemeAccess = null;
+let noticeTimer = null;
+
+function hideNotice() {
+  clearTimeout(noticeTimer);
+  noticeTimer = null;
+  noticeEl.hidden = true;
+}
+
+function showNotice(message, actionLabel = "", onAction = null) {
+  noticeText.textContent = message;
+  noticeActionBtn.hidden = !actionLabel;
+  noticeActionBtn.textContent = actionLabel;
+  noticeActionBtn.onclick = onAction;
+  noticeEl.hidden = false;
+  clearTimeout(noticeTimer);
+  noticeTimer = actionLabel ? null : setTimeout(hideNotice, 12000);
+}
+
+noticeCloseBtn.addEventListener("click", hideNotice);
+
+async function fileSchemeAllowed() {
+  if (fileSchemeAccess === null) fileSchemeAccess = await Store.isFileSchemeAllowed();
+  return fileSchemeAccess;
+}
+
+function openExtensionSettings() {
+  fileSchemeAccess = null;
+  if (typeof chrome !== "undefined" && chrome.tabs && chrome.tabs.create) {
+    chrome.tabs.create({ url: `chrome://extensions/?id=${chrome.runtime.id}` });
+  }
+}
+
+window.addEventListener("focus", () => {
+  fileSchemeAccess = null;
+  if (!dialog.open) return;
+  updateUrlHint();
+});
+
+async function openLocalFile(url) {
+  if (await fileSchemeAllowed()) {
+    try {
+      await chrome.tabs.create({ url });
+      return;
+    } catch {}
+  }
+  showNotice(
+    "Para abrir arquivos do computador, ative “Permitir acesso a URLs de arquivo” nas configurações da extensão.",
+    "Abrir configurações",
+    openExtensionSettings
+  );
+}
 
 function normalizeHex(value) {
   let text = String(value || "").trim().toLowerCase();
@@ -421,7 +479,17 @@ importFileInput.addEventListener("change", async () => {
 
 function hostnameOf(url) {
   try {
-    return new URL(url).hostname.replace(/^www\./, "");
+    const parsed = new URL(url);
+    if (parsed.protocol === "file:") {
+      const segments = parsed.pathname.split("/").filter(Boolean);
+      const name = segments.pop() || parsed.pathname;
+      try {
+        return decodeURIComponent(name);
+      } catch {
+        return name;
+      }
+    }
+    return parsed.hostname.replace(/^www\./, "");
   } catch {
     return url;
   }
@@ -555,14 +623,26 @@ function buildCard(link) {
   anchor.href = link.url;
   anchor.draggable = false;
 
+  if (isFileUrl(link.url)) {
+    const open = (event) => {
+      event.preventDefault();
+      openLocalFile(link.url);
+    };
+    anchor.addEventListener("click", open);
+    anchor.addEventListener("auxclick", (event) => {
+      if (event.button === 1) open(event);
+    });
+  }
+
   const avatar = document.createElement("span");
   avatar.className = "avatar";
   if (link.icon === "none") {
     setAvatar(avatar, "", "", "");
   } else {
-    const fallback = faviconUrl(link.url);
+    const local = isFileUrl(link.url);
+    const fallback = local ? "" : faviconUrl(link.url);
     const custom = iconMap[link.id] || link.icon || "";
-    const src = custom || autoIconMap[link.id] || fallback;
+    const src = custom || (local ? "" : autoIconMap[link.id] || fallback);
     setAvatar(avatar, (link.title.trim().charAt(0) || "?").toUpperCase(), src, fallback);
   }
 
@@ -646,7 +726,7 @@ function isNoIconState() {
 function previewFallbackSrc() {
   const typed = urlInput.value.trim();
   const url = typed ? normalizeUrl(typed) : editingLink ? editingLink.url : "";
-  if (!url) return "";
+  if (!url || isFileUrl(url)) return "";
   if (editingLink && !typed) {
     const auto = autoIconMap[editingLink.id];
     if (auto) return auto;
@@ -665,9 +745,43 @@ function updatePreview() {
   setAvatar(iconPreview, letter, custom || fallback, custom ? fallback : "");
 }
 
+async function updateUrlHint() {
+  const typed = urlInput.value.trim();
+  if (!typed) {
+    urlHint.textContent = "Aceita endereços da web e arquivos do computador (file:///...).";
+    urlHint.className = "field-hint";
+    urlHint.hidden = false;
+    return;
+  }
+  if (!isFileUrl(normalizeUrl(typed))) {
+    urlHint.hidden = true;
+    return;
+  }
+  const allowed = await fileSchemeAllowed();
+  if (urlInput.value.trim() !== typed) return;
+  urlHint.hidden = false;
+  if (allowed) {
+    urlHint.textContent = "Arquivo local do computador.";
+    urlHint.className = "field-hint";
+  } else {
+    urlHint.textContent =
+      "Arquivo local: ative “Permitir acesso a URLs de arquivo” nas configurações da extensão para abrir o card.";
+    urlHint.className = "field-hint warn";
+  }
+}
+
+function maybePrefillTitle() {
+  if (editingId || prefilledTitle || titleInput.value.trim()) return;
+  const name = localFileName(urlInput.value);
+  if (!name) return;
+  titleInput.value = name.replace(/\.[^.]+$/, "") || name;
+  prefilledTitle = true;
+}
+
 function openDialog(link = null) {
   editingId = link ? link.id : null;
   editingLink = link;
+  prefilledTitle = false;
   pendingIcon = null;
   pendingNoIcon = link ? link.icon === "none" : false;
   pendingDefault = false;
@@ -685,6 +799,7 @@ function openDialog(link = null) {
   cardColorHexInput.value = cardColor ? cardColor.toUpperCase() : "";
   cardColorInput.value = cardColor || currentDefaultCardColor();
   updatePreview();
+  updateUrlHint();
 
   categoryOptions.replaceChildren();
   for (const name of categories()) {
@@ -770,7 +885,11 @@ form.addEventListener("submit", async () => {
 });
 
 titleInput.addEventListener("input", updatePreview);
-urlInput.addEventListener("input", updatePreview);
+urlInput.addEventListener("input", () => {
+  maybePrefillTitle();
+  updatePreview();
+  updateUrlHint();
+});
 
 cardColorInput.addEventListener("input", () => {
   cardColorHexInput.value = cardColorInput.value.toUpperCase();
@@ -998,6 +1117,7 @@ let activeFetches = 0;
 
 function resolveIcons() {
   for (const link of links) {
+    if (isFileUrl(link.url)) continue;
     if (iconMap[link.id] || link.icon) continue;
     if (link.id in autoIconMap) continue;
     if (failedAutoIcons.has(link.id)) continue;

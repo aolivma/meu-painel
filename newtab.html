@@ -20,6 +20,12 @@
       </div>
     </header>
 
+    <div id="notice" class="notice" hidden>
+      <span id="notice-text" class="notice-text"></span>
+      <button id="notice-action" class="notice-action" type="button" hidden></button>
+      <button id="notice-close" class="notice-close" type="button" aria-label="Fechar aviso">×</button>
+    </div>
+
     <div id="chips" class="chips" hidden></div>
 
     <main id="grid" class="grid"></main>
@@ -40,9 +46,10 @@
       <label>
         URL
         <input id="input-url" type="text" required
-               placeholder="https://github.com" autocomplete="off"
+               placeholder="https://github.com ou /Users/voce/arquivo.html" autocomplete="off"
                inputmode="url" spellcheck="false" />
       </label>
+      <p id="url-hint" class="field-hint"></p>
 
       <label>
         Categoria (opcional)

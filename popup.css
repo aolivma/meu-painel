@@ -97,3 +97,17 @@ input:focus {
 .status.warn {
   color: #ffc46b;
 }
+
+.link-btn {
+  align-self: flex-start;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--accent);
+  font-size: 11px;
+  text-decoration: underline;
+}
+
+.link-btn[hidden] {
+  display: none;
+}

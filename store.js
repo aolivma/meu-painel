@@ -178,6 +178,21 @@ const Store = (() => {
   const setAutoIcon = (id, url) => setLocal(AUTO_ICON_PREFIX + id, url);
   const removeAutoIcon = (id) => removeLocal(AUTO_ICON_PREFIX + id);
 
+  async function isFileSchemeAllowed() {
+    if (
+      typeof chrome === "undefined" ||
+      !chrome.extension ||
+      typeof chrome.extension.isAllowedFileSchemeAccess !== "function"
+    ) {
+      return false;
+    }
+    try {
+      return await chrome.extension.isAllowedFileSchemeAccess();
+    } catch {
+      return false;
+    }
+  }
+
   async function getSettings() {
     if (mode === "browser") {
       try {
@@ -228,13 +243,58 @@ const Store = (() => {
     removeAutoIcon,
     getSettings,
     saveSettings,
+    isFileSchemeAllowed,
     onChanged,
   };
 })();
 
+function toFileUrl(path) {
+  const slashed = String(path || "").trim().replace(/\\/g, "/");
+  const prefix = slashed.startsWith("//") ? "file:" : "file://";
+  const absolute = slashed.startsWith("/") ? slashed : `/${slashed}`;
+  try {
+    return new URL(prefix + absolute).href;
+  } catch {
+    return prefix + absolute;
+  }
+}
+
+function isLocalPath(value) {
+  const text = String(value || "").trim();
+  return text.startsWith("/") || /^[a-z]:[\\/]/i.test(text);
+}
+
+function isFileUrl(value) {
+  return /^file:\/\//i.test(String(value || "").trim());
+}
+
+function localFileName(value) {
+  const text = String(value || "").trim();
+  if (!text) return "";
+  if (isFileUrl(text)) {
+    try {
+      const segments = new URL(text).pathname.split("/").filter(Boolean);
+      const name = segments.pop() || "";
+      try {
+        return decodeURIComponent(name);
+      } catch {
+        return name;
+      }
+    } catch {
+      return "";
+    }
+  }
+  if (!isLocalPath(text)) return "";
+  const segments = text.replace(/\\/g, "/").split("/").filter(Boolean);
+  return segments.pop() || "";
+}
+
 function normalizeUrl(value) {
-  const trimmed = value.trim();
-  return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+  const trimmed = String(value || "").trim();
+  if (!trimmed) return "";
+  if (/^(https?|file):\/\//i.test(trimmed)) return trimmed;
+  if (isLocalPath(trimmed)) return toFileUrl(trimmed);
+  return `https://${trimmed}`;
 }
 
 function categoriesOf(records) {

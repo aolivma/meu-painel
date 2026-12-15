@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Meu Painel",
-  "version": "1.7.1",
-  "description": "Página inicial com seus links favoritos em cards.",
+  "version": "1.8.0",
+  "description": "Transforme a nova aba do Chrome em um painel de links favoritos em cards, com categorias e personalização.",
   "homepage_url": "https://aolivma.github.io/meu-painel/",
   "minimum_chrome_version": "104",
   "permissions": ["storage", "favicon", "activeTab", "contextMenus"],

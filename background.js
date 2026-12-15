@@ -18,7 +18,7 @@ chrome.runtime.onStartup.addListener(registerMenu);
 chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   if (info.menuItemId !== MENU_ID) return;
   const url = info.pageUrl || (tab && tab.url) || "";
-  if (!/^https?:/i.test(url)) return;
+  if (!/^(https?|file):/i.test(url)) return;
 
   const links = await Store.init();
   if (links.some((link) => link.url === url)) return;
